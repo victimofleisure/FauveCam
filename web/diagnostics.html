@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fauve diagnostics</title><link rel="stylesheet" href="./style.css"><body style="padding:20px"><h1>Fauve diagnostics</h1><p>Compare the WebGPU implementation with the CPU reference using synthetic pixels. No photographs are sent or stored.</p><button id="run">Run test</button><pre id="result" style="white-space:pre-wrap">Ready.</pre><p><a href="./" style="color:#e0c581">Back to Fauve Camera</a></p><script type="module">
+import {fauve,defaults} from './core.mjs';
+import {FauveGPU} from './gpu.mjs';
+const result=document.querySelector('#result');
+function compare(a,b){let bad=0,max=0;for(let i=0;i<a.length;i++){const d=Math.abs(a[i]-b[i]);if(d)bad++;max=Math.max(max,d);}return {bad,max};}
+document.querySelector('#run').onclick=async()=>{
+ result.textContent='Testing…';
+ const w=257,h=193,rgba=new Uint8ClampedArray(w*h*4);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let q=(y*w+x)*4;rgba[q]=(x*13+y*3)&255;rgba[q+1]=(x*x+y*17)&255;rgba[q+2]=((x^y)*9)&255;rgba[q+3]=255;}
+ const p={...defaults(),crop:[4,7,253,187],low:42,high:228,hue:[80,35,250],invert:true};
+ const cpu=fauve(rgba,w,h,p);
+ let lines=['CPU synthetic: '+cpu.width+' × '+cpu.height];
+ try{
+  const gpu=await FauveGPU.create();
+  const actual=await gpu.render(rgba,w,h,p),diff=compare(actual.rgba,cpu.rgba),hs=compare(actual.hist,cpu.hist);
+  lines.push('WebGPU RGB differences: '+diff.bad+' (max '+diff.max+')','Histogram differences: '+hs.bad);
+  lines.push(diff.bad===0&&hs.bad===0?'Exact match: PASS':'Exact match: FAIL');
+  const pb={...p,blur:2},a=await gpu.render(rgba,w,h,pb),b=fauve(rgba,w,h,pb),blur=compare(a.rgba,b.rgba);
+  lines.push('Blur σ=2 output differences: '+blur.bad+' (max '+blur.max+')');
+  gpu.device.destroy();
+ }catch(e){lines.push('WebGPU unavailable or failed: '+e.message);}
+ result.textContent=lines.join('\n');
+};
+</script></body></html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Fauve Camera</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><h1>fauve<span> / camera</span></h1><div id="status" role="status" aria-live="polite">Ready</div></header>
+<main>
+<section class="viewer" aria-label="Image preview">
+  <div id="empty"><span class="empty-mark">F</span><p>Open the camera or choose a photograph.</p></div>
+  <div id="imageWrap" hidden><canvas id="output"></canvas><canvas id="sourceView" hidden></canvas><div id="cropBox" hidden></div></div>
+  <div class="viewbar"><button id="original" disabled>Original</button><button id="cropMode" disabled>Crop</button><button id="clearCrop" disabled>Reset crop</button><span id="dimensions"></span></div>
+</section>
+<section class="controls">
+  <div class="actions">
+    <button class="mainbtn" id="camera">Live camera</button>
+    <button id="capture" disabled>Freeze frame</button>
+    <button id="photo">Take photo</button>
+    <button id="open">Open image</button>
+    <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
+    <input id="openInput" type="file" accept="image/*" hidden>
+  </div>
+  <div class="settings">
+    <div class="labelrow"><h2>Luma</h2><output id="levelsRead">0 — 255</output></div>
+    <canvas id="hist" width="512" height="100" aria-label="Luma histogram. Drag the handles to adjust black and white limits."></canvas>
+    <div class="levelRange">
+      <label>Min<input id="low" type="range" min="0" max="254" value="0"></label>
+      <label>Max<input id="high" type="range" min="1" max="255" value="255"></label>
+    </div>
+    <div class="labelrow"><h2>Hue shifts</h2><button class="plain" id="zeroHue">Zero</button></div>
+    <label class="channel"><b class="red">R</b><input id="hueR" type="range" min="0" max="255" value="0"><output id="valR">0</output></label>
+    <label class="channel"><b class="green">G</b><input id="hueG" type="range" min="0" max="255" value="0"><output id="valG">0</output></label>
+    <label class="channel"><b class="blue">B</b><input id="hueB" type="range" min="0" max="255" value="0"><output id="valB">0</output></label>
+    <div class="labelrow"><label for="blur">Gaussian blur <small>σ in pixels</small></label><output id="blurRead">0</output></div>
+    <input id="blur" type="range" min="0" max="8" value="0" step="0.5">
+    <div class="labelrow switches"><label><input id="invert" type="checkbox"> Invert</label><label><input id="gpu" type="checkbox" checked> Prefer GPU</label></div>
+    <div class="labelrow"><label for="resolution">Live preview</label><select id="resolution"><option value="1080">1080px</option><option value="720">720px</option><option value="0">Native stream</option></select></div>
+  </div>
+  <div class="actions bottom"><button id="reset">Reset</button><button id="save" class="mainbtn" disabled>Save PNG</button></div>
+  <p class="note">Images stay on this device. Camera access requires HTTPS. Freeze uses the video stream; Take photo uses the phone's camera picker when available.</p>
+</section>
+</main>
+<video id="video" playsinline muted autoplay hidden></video>
+<script type="module" src="./app.mjs"></script>
+</body></html>
