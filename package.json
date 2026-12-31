@@ -1,0 +1,11 @@
+{
+  "name": "fauvecam",
+  "private": true,
+  "version": "0.1.0",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "test": "node --test web/tests/synthetic.test.mjs",
+    "test:reference": "node web/tests/regression.mjs"
+  },
+  "devDependencies": { "pngjs": "7.0.0" }
+}
