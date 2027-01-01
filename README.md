@@ -4,6 +4,12 @@ Real-time camera and image processing application implementing Chris Korda’s F
 
 FauveCam is a portable browser application, adapted from [FauveEdit](https://github.com/victimofleisure/FauveEdit). All camera and image processing is local. The UI, CPU reference, dedicated processing worker, and GPU shaders require no runtime third-party dependencies.
 
+## Run on your phone
+
+Open [FauveCam](https://victimofleisure.github.io/FauveCam/) in Safari or a compatible browser once GitHub Pages is enabled. Choose **Open image** to process an existing photograph or **Live camera** to preview the camera. All image processing stays on your device.
+
+The repository owner must select **GitHub Actions** as the source in Settings → Pages, then run the **Deploy FauveCam to GitHub Pages** workflow if necessary. Subsequent pushes to `main` run the synthetic tests before publishing the browser assets.
+
 ## Run locally
 
 Serve `web/` as static files, for example:
